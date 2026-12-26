@@ -1,224 +1,197 @@
-# 🔐 Secure Multi-Room Chat System with File Transfer (SSL/TLS)
+<div align="center">
+
+# 🔐 Secure Multi-Room Chat System
+
+### Encrypted chat and file transfer over TCP with SSL/TLS
+
+![Python](https://img.shields.io/badge/Language-Python-3776AB?logo=python&logoColor=white)
+![Sockets](https://img.shields.io/badge/Networking-TCP%20Sockets-444444)
+![TLS](https://img.shields.io/badge/Security-SSL%2FTLS-2E7D32)
+![Threading](https://img.shields.io/badge/Concurrency-Threading-6A1B9A)
+
+[Features](#-features) • [Quick Start](#-quick-start) • [Commands](#-commands) • [Architecture](#️-architecture) • [Performance](#-performance)
+
+</div>
+
+---
 
 ## 📌 Overview
 
-This project implements a **secure multi-client chat system** using **TCP socket programming with SSL/TLS encryption**.
+A **secure multi-client chat system** built with TCP socket programming and SSL/TLS encryption. Clients on different devices connect over the same **LAN/Wi-Fi network** to chat in rooms, send private messages and share files.
 
-It supports:
-- Real-time communication
-- Room-based messaging
-- Cross-room private chat
-- Secure file transfer
-- Performance metrics (latency, RTT, throughput)
+## ✨ Features
 
-Multiple clients can connect from different devices over the same **LAN/WiFi network**.
-
----
-
-## 🚀 Key Features
-
-### 🔒 Secure Communication
-- Uses **SSL/TLS encryption**
-- Prevents unauthorized access and packet sniffing
+| Feature | Description |
+|---|---|
+| 🔒 **Encrypted communication** | SSL/TLS protects traffic from packet sniffing |
+| 👥 **Multi-client support** | Simultaneous connections handled with threading |
+| 🌐 **Multi-device connectivity** | Connect from any system using the server's IP |
+| 🧠 **Room-based chat** | Predefined rooms: `AI`, `CN`, `ML` |
+| 💬 **Private messaging** | Message any user, even in another room |
+| 📁 **File transfer** | Chunk-based transfer that works across rooms |
+| 📊 **Performance metrics** | Latency, round-trip time (RTT) and throughput |
+| 📡 **Active user tracking** | See who is online in each room |
+| 🕒 **Timestamps** | Every message is time-stamped |
 
 ---
 
-### 👥 Multi-Client Support
-- Multiple clients can connect simultaneously
-- Implemented using **threading**
+## 🚀 Quick Start
+
+### 1. Start the server
+
+```bash
+cd server
+python server.py
+```
+
+### 2. Find the server's IP address
+
+```bash
+ipconfig    # Windows
+ifconfig    # Linux / macOS
+```
+
+Example: `192.168.0.104`
+
+### 3. Start a client
+
+```bash
+cd client
+python client.py
+```
+
+### 4. Join the chat
+
+```text
+Enter server IP: 192.168.0.104
+Enter username: Divya13
+Choose room: AI
+```
+
+> [!NOTE]
+> Usernames may contain only letters (`A–Z`, `a–z`), numbers (`0–9`) and underscores (`_`).
 
 ---
 
-### 🌐 Multi-Device Connectivity
-- Clients can connect from different systems using server IP
+## 💡 Commands
 
----
+| Command | Description |
+|---|---|
+| `<message>` | Broadcast to your current room |
+| `/msg <user> <message>` | Send a private message |
+| `/sendfile <user> <file>` | Send a file |
+| `/users` | View active users |
+| `/ping` | Check latency |
+| `/exit` | Leave the chat |
 
-### 🧠 Room-Based Chat
-Users can join predefined rooms:
-- `AI`
-- `CN`
-- `ML`
+### Sample output
 
-Messages are broadcast only within the selected room.
-
----
-
-### 💬 Private Messaging (Cross-Room)
-Send direct messages to any user:
-
-```bash /msg username message
-📁 Secure File Transfer
-
-Send files between clients:
-
-/sendfile username filename
-
-✔ Chunk-based transfer (prevents corruption)
-✔ Works across rooms
-✔ Received file is saved as:
-
-received_<filename>
-📝 File Creation (Important)
-
-Files can be created locally before sending using terminal:
-
-echo Hello CN Project > test.txt
-
-Then send using:
-
-/sendfile username test.txt
-📊 Performance Metrics
-🔹 Latency
-
-Measured using:
-
-/ping
-
-Output:
-
-Latency: 10 ms
-🔹 Response Time (RTT)
-
-Displayed with each message:
-
+**Message**
+```text
 [18:45:12] Divya13: hello (RTT: 0.53 ms)
-🔹 Throughput
+```
 
-Server calculates data transfer rate:
-
-[PERFORMANCE] Throughput: 120.45 KB/s
-📡 Active User Tracking
-/users
-
-Example:
-
+**`/users`**
+```text
 Active Users:
 AI: Divya13, fatima12
 CN: None
 ML: None
-🧾 Username Validation
+```
 
-Usernames must contain only:
+---
 
-Letters (A–Z, a–z)
-Numbers (0–9)
-Underscore (_)
-🕒 Timestamped Messages
+## 📂 File Transfer
 
-All messages include timestamps:
+Create a test file and send it:
 
-[19:52:28] Divya13: hello everyone (RTT: 0.53 ms)
-🏗️ System Architecture
-          +----------------------+
-          |        SERVER        |
-          |----------------------|
-          |  SSL/TLS Encryption  |
-          |  Room Management     |
-          |  User Tracking       |
-          |  Thread Handling     |
-          +----------+-----------+
-                     |
-      ----------------------------------
-      |               |               |
-   Client 1        Client 2        Client 3
-     (AI)            (AI)            (CN)
-⚙️ Technologies Used
-Component	Technology
-Language	Python
-Networking	TCP Sockets
-Security	SSL/TLS
-Concurrency	Threading
-Version Control	Git
-📁 Project Structure
-cn_secure_chat
-│
-├── client
+```bash
+# In your terminal
+echo Hello CN Project > test.txt
+```
+
+```text
+# In the chat client
+/sendfile fatima12 test.txt
+```
+
+The receiver sees:
+
+```text
+Receiving 'test.txt' from Divya13...
+Saved as received_test.txt
+```
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    S["🖥️ SERVER<br/>SSL/TLS · Room management<br/>User tracking · Threading"]
+    C1["Client 1<br/>Room: AI"] <-->|TLS| S
+    C2["Client 2<br/>Room: AI"] <-->|TLS| S
+    C3["Client 3<br/>Room: CN"] <-->|TLS| S
+```
+
+### Application protocol
+
+| Message | Purpose |
+|---|---|
+| `JOIN <username> <room>` | Register and enter a room |
+| `/msg <username> <message>\|\|<timestamp>` | Private message |
+| `FILE <username> <filename> <size>` | File transfer header |
+| `PING` | Latency check |
+
+### Project structure
+
+```text
+cn_secure_chat/
+├── client/
 │   └── client.py
-│
-├── server
+├── server/
 │   ├── server.py
 │   ├── server.crt
 │   └── server.key
-│
-├── security
+├── security/
 │   ├── server.crt
 │   └── server.key
-│
-├── README.md
-└── .gitignore
-▶️ How to Run
-1️⃣ Start Server
-cd server
-python server.py
-2️⃣ Get Server IP
-ipconfig   # Windows
-ifconfig   # Linux/Mac
+├── .gitignore
+└── README.md
+```
 
-Example:
+### Tech stack
 
-192.168.0.104
-3️⃣ Start Client
-cd client
-python client.py
-4️⃣ Join Chat
-Enter server IP: 192.168.0.104
-Enter username: Divya13
-Choose room: AI
-💡 Commands
-Command	Description
-hello	Broadcast message
-/msg user message	Private message
-/users	View active users
-/sendfile user file.txt	Send file
-/ping	Check latency
-/exit	Leave chat
-📂 File Transfer Example
-echo Hello CN > demo.txt
-/sendfile fatima12 demo.txt
+| Component | Technology |
+|---|---|
+| Language | Python |
+| Networking | TCP sockets |
+| Security | SSL/TLS (`server.crt`, `server.key`) |
+| Concurrency | Threading |
+| Version control | Git |
 
-Receiver:
+---
 
-Receiving 'demo.txt' from Divya13...
-Saved as received_demo.txt
-🔐 Security Implementation
-Uses SSL/TLS encryption
-Server uses:
-server.crt
-server.key
-📡 Application Protocol
+## 📊 Performance
 
-Custom protocol used:
+| Metric | How it's measured | Observed |
+|---|---|---|
+| **Latency** | `/ping` command | 5–20 ms (typical LAN) |
+| **Response time (RTT)** | Message timestamps | <1–10 ms (LAN) |
+| **Throughput** | Data transferred over time, logged by the server | 100–300 KB/s (file transfer) |
 
-JOIN username room
-/msg username message||timestamp
-FILE username filename size
-PING
-📊 Performance Evaluation
-🔹 Latency
-Measured using /ping
-Typical LAN latency: 5–20 ms
-🔹 Response Time
-Measured using timestamp-based RTT
-Observed: <1 ms to 10 ms (LAN)
-🔹 Throughput
-Based on total data transferred per time
-Observed during file transfer: 100–300 KB/s
-🔹 Scalability
-Thread-per-client model
-Works efficiently for small to medium scale (10–50 clients)
-Can be improved using async I/O for large-scale systems
-🔧 Optimization and Fixes
-Fixed file transfer corruption using chunk-based transfer
-Resolved incorrect latency calculation
-Improved RTT precision
-Fixed /users command parsing bug
-Handled client disconnections safely
-Improved protocol stability
-🧠 Learning Outcomes
-Socket programming
-Secure communication (SSL/TLS)
-Multi-client concurrency
-Client-server architecture
-Protocol design
-Performance evaluation
+**Scalability:** the thread-per-client model suits small to medium loads (10–50 clients). Async I/O would help at larger scale.
+
+---
+
+## 🔧 Fixes and Optimizations
+
+- Fixed file transfer corruption with chunk-based transfer
+- Corrected latency calculation and improved RTT precision
+- Fixed `/users` command parsing
+- Added safe handling of client disconnections
+- Improved protocol stability
+
+## 🧠 Learning Outcomes
+
+Socket programming · SSL/TLS security · Multi-client concurrency · Client-server architecture · Protocol design · Performance evaluation
